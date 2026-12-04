@@ -1,0 +1,260 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="claude:viewport-fit-sides" content="cover">
+<title>森林英語樂園</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Noto+Sans+TC:wght@500;700&display=swap">
+<style>
+/* layout: header, animal-picked game tabs, one wooden board, animals on the grass */
+:root{color-scheme:light;--sky:#bfe8f2;--leaf:#4f9a52;--deep:#1f5133;--wood:#9a6436;--paper:#fff8e4;--ink:#33261a;--sun:#ffd451;--no:#e8775c;--yes:#8fd06a}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;color:var(--ink);font:500 16px "Noto Sans TC",sans-serif;background:linear-gradient(var(--sky),#e4f6d8 55%,#9fd077) fixed;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:16px;overflow-x:hidden}
+main{max-width:760px;margin:auto;position:relative;z-index:1}
+h1{font:800 clamp(30px,8vw,48px)/1.2 "Baloo 2","Noto Sans TC",sans-serif;text-align:center;margin:4px 0;color:var(--deep);text-shadow:0 3px 0 #fff}
+.sub{text-align:center;margin:0 0 12px;color:var(--deep)}
+button{font:700 16px "Baloo 2","Noto Sans TC",sans-serif;color:var(--ink);cursor:pointer;border:0;border-radius:16px;background:#fff;box-shadow:0 4px 0 #0003;padding:10px 14px;transition:transform .12s}
+button:hover:not(:disabled){transform:translateY(-2px)}
+button:focus-visible,textarea:focus-visible{outline:3px solid #1665c1;outline-offset:2px}
+button:disabled{cursor:default}
+.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.tab{display:flex;flex-direction:column;align-items:center;padding:8px 4px}
+.tab svg{width:56px;height:56px}
+.tab[aria-pressed=true]{background:var(--sun)}
+.music{display:block;margin:0 auto 12px}
+.music[aria-pressed=true]{background:var(--sun)}
+.tray{display:grid;grid-template-columns:1fr 1fr;gap:10px;max-width:360px;min-height:80px;margin:0 auto 14px}
+.pic{padding:4px;border:5px solid var(--c);background:#eaf7ff;touch-action:none;width:100%}
+.pic svg{display:block;width:100%;height:auto}
+.pic.sel{outline:5px solid var(--sun)}
+.line{display:flex;align-items:center;gap:10px;margin:8px 0;text-align:left}
+.drop{flex:0 0 42%;max-width:170px;aspect-ratio:4/3;border:3px dashed var(--wood);border-radius:14px;background:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.drop.ok{border:5px solid var(--deep);background:var(--yes)}
+.drop.bad{border:5px solid #b23a22;background:var(--no)}
+.drop .pic{height:100%;box-shadow:none;overflow:hidden}
+.drop .pic svg{height:100%}
+.line b{font:800 clamp(18px,5vw,28px) "Baloo 2",sans-serif;min-width:0;cursor:pointer}
+.ghost{position:fixed;z-index:20;width:130px;pointer-events:none;opacity:.9}
+@media(max-width:600px){.tabs{grid-template-columns:1fr 1fr}}
+.board{margin-top:14px;background:var(--paper);border:8px solid var(--wood);border-radius:28px;box-shadow:0 8px 0 #0002,inset 0 0 0 3px #d9a866;padding:16px;min-height:340px;text-align:center}
+.hud{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-weight:700}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+.grid button{min-height:58px;border:3px solid #cfe3b5;min-width:0;overflow-wrap:anywhere}
+.grid button.sel{background:var(--sun);border-color:var(--wood)}
+.grid button.ok{background:var(--yes);border-color:var(--deep)}
+.grid button.bad{background:var(--no);animation:shake .35s}
+.grid button.gone{visibility:hidden}
+.q{font:800 clamp(28px,7vw,42px) "Baloo 2","Noto Sans TC",sans-serif;margin:14px 0 6px;overflow-wrap:anywhere}
+.slots,.letters{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:14px 0}
+.slots span{min-width:26px;height:44px;border-bottom:4px solid var(--wood);font:800 28px "Baloo 2",sans-serif}
+.slots span.space{border:0;width:16px;min-width:16px}
+.letters button{font-size:24px;min-width:46px;background:#ffe9b8}
+.letters button:disabled{opacity:.25}
+.msg{min-height:28px;margin-top:10px;font-weight:700;color:var(--deep)}
+.buddy svg{width:120px;height:120px}
+.hop{animation:hop .6s}
+@keyframes hop{35%{transform:translateY(-18px) rotate(-6deg)}70%{transform:translateY(0) rotate(5deg)}}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.meadow{display:flex;justify-content:space-around;align-items:flex-end;margin-top:18px}
+.meadow button{background:none;box-shadow:none;padding:0;width:16%}
+.meadow svg{width:100%;height:auto;animation:bob 3s ease-in-out infinite}
+.meadow button:nth-child(even) svg{animation-delay:-1.5s}
+@keyframes bob{50%{transform:translateY(-7px)}}
+.tree{position:fixed;bottom:0;width:190px;z-index:0;pointer-events:none}
+.leaf{position:fixed;top:-30px;width:16px;height:11px;border-radius:100% 0;background:var(--leaf);pointer-events:none;animation:fall linear infinite}
+@keyframes fall{to{transform:translate(60px,110vh) rotate(500deg)}}
+details{margin-top:16px;background:#fff9;border-radius:16px;padding:10px 14px}
+summary{cursor:pointer;font-weight:700}
+textarea{width:100%;height:180px;margin:8px 0;font:inherit;border:2px solid var(--wood);border-radius:10px;padding:8px;background:#fff;color:var(--ink)}
+@media(max-width:600px){.tree{opacity:.45;width:130px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+<div id="scenery" aria-hidden="true"></div>
+<main>
+<h1>森林英語樂園</h1>
+<p class="sub">選一位動物朋友，一起玩每日英語！</p>
+<button class="music" id="music" aria-pressed="false">🎵 背景音樂：關</button>
+<nav class="tabs" id="tabs"></nav>
+<section class="board" id="board"></section>
+<div class="meadow" id="meadow"></div>
+<details><summary>老師專區：換成自己的單字</summary>
+<p>一行一組，格式為「英文,中文」，至少 4 組。修改只會存在這台裝置的瀏覽器。</p>
+<textarea id="words" aria-label="單字清單"></textarea>
+<button id="save">套用單字</button> <button id="reset">還原範例</button>
+<div class="msg" id="saveMsg" role="status"></div>
+</details>
+</main>
+<script>
+const SAMPLE=`stand up,起立
+sit down,坐下
+good night,晚安
+wake up,起床
+brush my teeth,刷牙
+have breakfast,吃早餐
+go to school,去上學
+do homework,寫功課
+take a shower,洗澡
+go to bed,上床睡覺
+thank you,謝謝你
+excuse me,不好意思
+good morning,早安
+see you later,待會見
+weather,天氣
+library,圖書館
+delicious,好吃的
+friend,朋友
+kitchen,廚房`;
+const $=s=>document.querySelector(s);
+const eyes=(y=52)=>`<circle cx="38" cy="${y}" r="5" fill="#2b1d12"/><circle cx="62" cy="${y}" r="5" fill="#2b1d12"/><circle cx="40" cy="${y-2}" r="1.7" fill="#fff"/><circle cx="64" cy="${y-2}" r="1.7" fill="#fff"/><circle cx="28" cy="${y+11}" r="5" fill="#ff8f8f" opacity=".6"/><circle cx="72" cy="${y+11}" r="5" fill="#ff8f8f" opacity=".6"/>`;
+const mouth='<path d="M43 68q7 7 14 0" fill="none" stroke="#2b1d12" stroke-width="2.5" stroke-linecap="round"/>';
+const head=c=>`<circle cx="50" cy="58" r="35" fill="${c}"/>`;
+const nose='<ellipse cx="50" cy="62" rx="5" ry="3.5" fill="#2b1d12"/>';
+const A={
+fox:`<path d="M17 52L14 10l33 20zM83 52l3-42-33 20z" fill="#e9782f"/>${head('#f08a3c')}<path d="M18 66q16-8 32 6q16-14 32-6q-10 27-32 27T18 66z" fill="#fff6e8"/>${eyes()}${nose}${mouth}`,
+rabbit:`<ellipse cx="35" cy="20" rx="10" ry="23" fill="#fff"/><ellipse cx="65" cy="20" rx="10" ry="23" fill="#fff"/><ellipse cx="35" cy="22" rx="4" ry="15" fill="#ffb6c1"/><ellipse cx="65" cy="22" rx="4" ry="15" fill="#ffb6c1"/>${head('#fff')}${eyes()}${nose}${mouth}`,
+bear:`<circle cx="22" cy="30" r="14" fill="#9b6a45"/><circle cx="78" cy="30" r="14" fill="#9b6a45"/>${head('#9b6a45')}<ellipse cx="50" cy="68" rx="18" ry="14" fill="#e8c9a0"/>${eyes(48)}${nose}${mouth}`,
+owl:`<path d="M17 45L18 14l25 14zM83 45l-1-31-25 14z" fill="#7d5a9e"/>${head('#8e6bb0')}<circle cx="37" cy="50" r="15" fill="#fff"/><circle cx="63" cy="50" r="15" fill="#fff"/>${eyes(50)}<path d="M43 63h14l-7 11z" fill="#ffb52e"/>`,
+frog:`<circle cx="30" cy="29" r="16" fill="#6fbf4a"/><circle cx="70" cy="29" r="16" fill="#6fbf4a"/>${head('#6fbf4a')}<circle cx="30" cy="29" r="10" fill="#fff"/><circle cx="70" cy="29" r="10" fill="#fff"/><circle cx="31" cy="30" r="5" fill="#2b1d12"/><circle cx="69" cy="30" r="5" fill="#2b1d12"/><path d="M30 64q20 18 40 0" fill="none" stroke="#2b1d12" stroke-width="3" stroke-linecap="round"/>`,
+panda:`<circle cx="23" cy="29" r="14" fill="#2f2a2a"/><circle cx="77" cy="29" r="14" fill="#2f2a2a"/>${head('#fff')}<ellipse cx="37" cy="52" rx="11" ry="13" fill="#2f2a2a"/><ellipse cx="63" cy="52" rx="11" ry="13" fill="#2f2a2a"/><circle cx="38" cy="51" r="5" fill="#fff"/><circle cx="62" cy="51" r="5" fill="#fff"/><circle cx="38" cy="51" r="2.5" fill="#000"/><circle cx="62" cy="51" r="2.5" fill="#000"/>${nose}${mouth}`};
+const svg=n=>`<svg viewBox="0 -5 100 105" aria-hidden="true">${A[n]}</svg>`;
+
+// scenery
+const tree=(side)=>`<svg class="tree" style="${side}:-60px" viewBox="0 0 200 340"><rect x="86" y="190" width="30" height="150" rx="8" fill="#8a5a33"/><circle cx="100" cy="90" r="72" fill="#3f8a49"/><circle cx="55" cy="150" r="55" fill="#4f9a52"/><circle cx="142" cy="150" r="58" fill="#357a42"/><circle cx="100" cy="170" r="55" fill="#5cab5a"/><circle cx="75" cy="105" r="7" fill="#e8504a"/><circle cx="135" cy="140" r="7" fill="#e8504a"/></svg>`;
+$('#scenery').innerHTML=tree('left')+tree('right')+Array.from({length:10},(_,i)=>`<i class="leaf" style="left:${i*10+3}%;animation-duration:${9+i%4*3}s;animation-delay:-${i*1.7}s"></i>`).join('');
+
+// sound and speech
+let ac;
+function beep(good){try{ac??=new AudioContext();(good?[523,659,784]:[220,180]).forEach((f,i)=>{const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+i*.1;o.frequency.value=f;g.gain.setValueAtTime(.12,t);g.gain.exponentialRampToValueAtTime(.001,t+.2);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.2)})}catch(e){}}
+function say(t){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='en-US';u.rate=.85;speechSynthesis.speak(u)}catch(e){}}
+
+const parse=t=>t.split('\n').map(l=>{const m=l.match(/^\s*([^,，]+)[,，](.+)$/);return m&&{en:m[1].trim(),zh:m[2].trim()}}).filter(x=>x&&x.en&&x.zh);
+let text=SAMPLE;try{const s=localStorage.getItem('words');if(s&&parse(s).length>=4)text=s}catch(e){}
+let words=parse(text);
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const GAMES={picture:['看圖配句子','panda'],match:['配對遊戲','rabbit'],quiz:['小熊選擇題','bear'],spell:['松果拼字','fox']};
+let game='picture',run=0,score=0,round=0,list=[];
+const board=$('#board');
+
+function frame(label,total,body){board.innerHTML=`<div class="hud"><span>${label} ${round+1} / ${total}</span><span>🌰 松果 ${score}</span></div>${body}<div class="msg" id="msg" role="status"></div>`}
+function cheer(good,t){beep(good);$('#msg').textContent=t;const b=board.querySelector('.buddy');if(b&&good){b.classList.remove('hop');void b.offsetWidth;b.classList.add('hop')}}
+const later=(fn,ms)=>{const id=run;setTimeout(()=>id===run&&fn(),ms)};
+function start(g){game=g;run++;score=0;round=0;list=shuffle(words);
+ document.querySelectorAll('.tab').forEach(t=>t.setAttribute('aria-pressed',t.dataset.g===g));
+ ({picture,match,quiz,spell})[g]()}
+function end(max){beep(true);const r=score/max;
+ board.innerHTML=`<div class="buddy hop">${svg(GAMES[game][1])}${svg('panda')}${svg('frog')}</div><div class="q">${r>=.8?'太棒了！':r>=.5?'做得好！':'再試一次！'}</div><p>你收集到 ${score} 顆松果（滿分 ${max}）</p><button id="again">再玩一次</button>`;
+ $('#again').onclick=()=>start(game)}
+
+// picture scenes built from the same animals
+const who=(n,x,y,w)=>`<svg x="${x}" y="${y}" width="${w}" height="${w}" viewBox="0 -5 100 105">${A[n]}</svg>`;
+const chair=x=>`<path d="M${x} 35V112M${x} 80h38v32" fill="none" stroke="#8a5a33" stroke-width="7" stroke-linecap="round"/>`;
+const body=(c,x,y,h)=>`<rect x="${x}" y="${y}" width="30" height="${h}" rx="14" fill="${c}"/>`;
+const arrow=d=>`<path d="${d}" fill="none" stroke="#e8504a" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>`;
+const scene=(bg,x)=>`<svg viewBox="0 0 160 120" aria-hidden="true"><rect width="160" height="120" fill="${bg}"/>${x}</svg>`;
+const SCENES=[
+ {en:'Stand up.',c:'#d6454a',alt:'兔子從椅子上站起來',art:scene('#eef9e4',chair(25)+body('#5b9bd5',82,60,42)+'<path d="M90 98v16M104 98v16" stroke="#33261a" stroke-width="8" stroke-linecap="round"/>'+who('rabbit',69,6,58)+arrow('M142 85V30M130 43l12-14 12 14'))},
+ {en:'Sit down.',c:'#3f8fd8',alt:'小熊往椅子坐下',art:scene('#fff3df',chair(40)+body('#e8a33d',47,52,34)+'<path d="M62 80h32v32" fill="none" stroke="#33261a" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>'+who('bear',35,6,56)+arrow('M125 28v55M113 71l12 14 12-14'))},
+ {en:'Good morning.',c:'#3f8a49',alt:'太陽升起，狐狸打招呼',art:scene('#bfe8f2','<circle cx="122" cy="36" r="21" fill="#ffcf33"/><path d="M122 4v7M122 61v7M90 36h7M147 36h7M99 13l5 5M140 54l5 5M99 59l5-5M140 18l5-5" stroke="#ffae00" stroke-width="5" stroke-linecap="round"/><ellipse cx="80" cy="125" rx="120" ry="30" fill="#7fc365"/>'+who('fox',18,34,76))},
+ {en:'Good night.',c:'#e8822f',alt:'熊貓蓋著被子睡覺',art:scene('#2d3a6b','<path d="M128 12a22 22 0 1 0 20 33 18 18 0 0 1-20-33z" fill="#ffe27a"/><g fill="#fff"><circle cx="22" cy="20" r="2.5"/><circle cx="62" cy="12" r="2"/><circle cx="95" cy="30" r="2.5"/></g><rect x="12" y="55" width="70" height="40" rx="18" fill="#fff"/>'+who('panda',18,30,60)+'<path d="M8 88q70-18 144 0v32H8z" fill="#7aa7e0"/><text x="94" y="68" fill="#fff" font-size="20" font-weight="bold">Zzz</text>')}];
+
+function picture(){
+ board.innerHTML=`<div class="hud"><span id="time">⏱️ 0:00</span><span>把圖片拖到句子旁邊（或先點圖、再點格子）</span></div><div class="tray" id="tray"></div>${shuffle(SCENES.map((_,i)=>i)).map(i=>`<div class="line"><div class="drop" data-i="${i}" role="button" tabindex="0" aria-label="放到 ${SCENES[i].en}"></div><b data-i="${i}">${SCENES[i].en} 🔊</b></div>`).join('')}<button id="submit">提交答案</button><div class="msg" id="msg" role="status"></div>`;
+ const tray=$('#tray'),drops=[...board.querySelectorAll('.drop')],id=run,t0=Date.now();
+ const clock=()=>{const s=(Date.now()-t0)/1000|0;return (s/60|0)+':'+String(s%60).padStart(2,'0')};
+ let done=false,sel=null;
+ const timer=setInterval(()=>{if(id!==run||done)return clearInterval(timer);$('#time').textContent='⏱️ '+clock()},500);
+ const select=p=>{sel?.classList.remove('sel');sel=p;p?.classList.add('sel')};
+ function place(p,to){if(done)return;const from=p.parentElement,old=to!==tray&&to.querySelector('.pic');if(old&&old!==p)from.append(old);to.append(p);select(null)}
+ shuffle(SCENES.map((_,i)=>i)).forEach(i=>{
+  const p=document.createElement('button');p.className='pic';p.dataset.i=i;p.style.setProperty('--c',SCENES[i].c);p.setAttribute('aria-label',SCENES[i].alt);p.innerHTML=SCENES[i].art;tray.append(p);
+  let down=null,ghost=null,moved=false;
+  p.onpointerdown=e=>{if(done)return;down=e;moved=false;p.setPointerCapture(e.pointerId)};
+  p.onpointermove=e=>{if(!down)return;if(!ghost){if(Math.hypot(e.clientX-down.clientX,e.clientY-down.clientY)<8)return;ghost=p.cloneNode(true);ghost.classList.add('ghost');document.body.append(ghost);moved=true}
+   ghost.style.left=e.clientX-65+'px';ghost.style.top=e.clientY-50+'px'};
+  const drop=e=>{down=null;if(!ghost)return;ghost.remove();ghost=null;if(e.type!=='pointerup')return;const to=document.elementFromPoint(e.clientX,e.clientY)?.closest('.drop,#tray');if(to&&id===run)place(p,to)};
+  p.onpointerup=p.onpointercancel=drop;
+  p.onclick=e=>{e.stopPropagation();if(done)return;if(moved){moved=false;return}
+   if(sel&&sel!==p&&p.parentElement!==tray)place(sel,p.parentElement);else select(sel===p?null:p)}});
+ drops.forEach(d=>{d.onclick=()=>sel&&place(sel,d);d.onkeydown=e=>{if(e.target===d&&(e.key==='Enter'||e.key===' ')&&sel){e.preventDefault();place(sel,d)}}});
+ board.querySelectorAll('.line b').forEach(b=>b.onclick=()=>say(SCENES[b.dataset.i].en));
+ $('#submit').onclick=()=>{
+  if(done){end(4);return}
+  if(drops.some(d=>!d.firstChild)){$('#msg').textContent='還有格子是空的喔！';return}
+  done=true;select(null);score=0;
+  drops.forEach(d=>{const good=d.firstChild.dataset.i===d.dataset.i;if(good)score++;d.classList.add(good?'ok':'bad');d.nextElementSibling.append(good?' ✅':' ❌')});
+  beep(score===4);$('#msg').textContent=`答對 ${score} / 4，用時 ${clock()}`;$('#submit').textContent='看成績'}}
+
+function match(){
+ const pages=Math.min(3,Math.ceil(list.length/4));
+ if(round>=pages)return end(Math.min(list.length,12));
+ const set=list.slice(round*4,round*4+4);
+ const cards=k=>shuffle(set.map((w,i)=>({i,t:w[k],k})));
+ const L=cards('en'),R=cards('zh');
+ frame('回合',pages,`<p>點一張英文，再點它的中文意思。</p><div class="grid">${set.map((_,r)=>[L[r],R[r]].map(c=>`<button data-i="${c.i}" data-k="${c.k}"></button>`).join('')).join('')}</div>`);
+ const btns=[...board.querySelectorAll('.grid button')];
+ btns.forEach((b,n)=>b.textContent=(n%2?R:L)[n>>1].t);
+ let pick=null,left=set.length,missed=new Set,lock=false;
+ btns.forEach(b=>b.onclick=()=>{
+  if(lock)return;
+  if(b.dataset.k==='en')say(set[b.dataset.i].en);
+  if(!pick||pick.dataset.k===b.dataset.k){pick?.classList.remove('sel');pick=b;b.classList.add('sel');return}
+  const a=pick;pick=null;a.classList.remove('sel');
+  // compare text so duplicate meanings still count
+  const en=a.dataset.k==='en'?a:b,zh=en===a?b:a;
+  if(set[en.dataset.i].zh===zh.textContent){
+   if(!missed.has(en.dataset.i))score++;
+   [a,b].forEach(x=>{x.classList.add('ok');x.disabled=true});left--;
+   later(()=>[a,b].forEach(x=>x.classList.add('gone')),600);
+   board.querySelector('.hud span:last-child').textContent='🌰 松果 '+score;cheer(true,'配對成功！');
+   if(!left){lock=true;later(()=>{round++;match()},1100)}
+  }else{missed.add(en.dataset.i);cheer(false,'不是這一組，再想想看。');[a,b].forEach(x=>{x.classList.add('bad');later(()=>x.classList.remove('bad'),500)})}
+ })}
+
+function quiz(){
+ const total=Math.min(10,list.length);if(round>=total)return end(total);
+ const w=list[round];
+ const others=shuffle([...new Set(words.map(x=>x.zh))].filter(z=>z!==w.zh)).slice(0,3);
+ const opts=shuffle([w.zh,...others]);
+ frame('第',total,`<div class="buddy">${svg('bear')}</div><div class="q" id="q"></div><button id="hear">🔊 聽發音</button><div class="grid">${opts.map(()=>'<button></button>').join('')}</div>`);
+ $('#q').textContent=w.en;$('#hear').onclick=()=>say(w.en);
+ const btns=[...board.querySelectorAll('.grid button')];
+ btns.forEach((b,i)=>{b.textContent=opts[i];b.onclick=()=>{
+  btns.forEach(x=>{x.disabled=true;if(x.textContent===w.zh)x.classList.add('ok')});
+  const good=opts[i]===w.zh;if(good)score++;else b.classList.add('bad');
+  board.querySelector('.hud span:last-child').textContent='🌰 松果 '+score;
+  cheer(good,good?'答對了！':'正確答案是「'+w.zh+'」');say(w.en);
+  later(()=>{round++;quiz()},1600)}})}
+
+function spell(){
+ const total=Math.min(8,list.length);if(round>=total)return end(total);
+ const w=list[round],target=w.en,chars=[...target].filter(c=>c!==' ');
+ let mix=shuffle(chars);for(let i=0;i<9&&mix.join('')===chars.join('');i++)mix=shuffle(chars);
+ frame('第',total,`<div class="buddy">${svg('fox')}</div><div class="q" id="q"></div><button id="hear">🔊 聽發音</button> <button id="skip">跳過</button><div class="slots">${[...target].map(c=>c===' '?'<span class="space"></span>':'<span></span>').join('')}</div><div class="letters">${mix.map(()=>'<button></button>').join('')}</div>`);
+ $('#q').textContent=w.zh;$('#hear').onclick=()=>say(target);
+ const slots=[...board.querySelectorAll('.slots span:not(.space)')];
+ let at=0,wrong=0,done=false;
+ const next=()=>later(()=>{round++;spell()},1600);
+ board.querySelectorAll('.letters button').forEach((b,i)=>{b.textContent=mix[i];b.onclick=()=>{
+  if(done)return;
+  if(mix[i].toLowerCase()===chars[at].toLowerCase()){slots[at].textContent=chars[at];b.disabled=true;at++;
+   if(at===chars.length){done=true;if(wrong<3)score++;board.querySelector('.hud span:last-child').textContent='🌰 松果 '+score;cheer(true,wrong<3?'拼對了！':'拼完了！錯 3 次以上不加松果。');say(target);next()}
+  }else{wrong++;cheer(false,'下一個字母不是這個喔。')}}});
+ $('#skip').onclick=()=>{if(done)return;done=true;$('#msg').textContent='答案是 '+target;next()}}
+
+// background music: a soft generated tune with bird chirps
+let bgm=null,step=0;
+function tone(f,len,vol,to){const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;o.type='triangle';o.frequency.setValueAtTime(f,t);if(to)o.frequency.exponentialRampToValueAtTime(to,t+len);g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+len);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+len)}
+const TUNE=[523,0,659,784,880,0,784,659,587,0,659,587,523,0,392,0];
+$('#music').onclick=()=>{const b=$('#music');
+ if(bgm){clearInterval(bgm);bgm=null}else{try{ac??=new AudioContext();ac.resume();bgm=setInterval(()=>{if(document.hidden)return;const f=TUNE[step%16];if(f)tone(f,.5,.045);if(step%8===0)tone(f/4,1.4,.05);if(step%24===13){tone(2200,.12,.03,3200);setTimeout(()=>tone(2500,.12,.03,3500),160)}step++},360)}catch(e){return}}
+ b.setAttribute('aria-pressed',!!bgm);b.textContent='🎵 背景音樂：'+(bgm?'開':'關')};
+$('#tabs').innerHTML=Object.entries(GAMES).map(([g,[n,a]])=>`<button class="tab" data-g="${g}">${svg(a)}<span>${n}</span></button>`).join('');
+document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>start(t.dataset.g));
+$('#meadow').innerHTML=Object.keys(A).map(n=>`<button aria-label="跟動物打招呼">${svg(n)}</button>`).join('');
+const HI=['Hello!','Good job!','You can do it!',"Let's play!",'Nice to meet you!','Have fun!'];
+document.querySelectorAll('.meadow button').forEach((b,i)=>b.onclick=()=>{say(HI[i]);const m=$('#msg');if(m)m.textContent=HI[i]});
+$('#words').value=text;
+function apply(t,note){const p=parse(t);if(p.length<4){$('#saveMsg').textContent='至少需要 4 組「英文,中文」。';return}
+ words=p;$('#words').value=t;try{localStorage.setItem('words',t)}catch(e){}$('#saveMsg').textContent=note+'，共 '+p.length+' 組。';start(game)}
+$('#save').onclick=()=>apply($('#words').value,'已套用');
+$('#reset').onclick=()=>apply(SAMPLE,'已還原');
+start('picture');
+</script>

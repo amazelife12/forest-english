@@ -75,6 +75,7 @@ textarea{width:100%;height:180px;margin:8px 0;font:inherit;border:2px solid var(
 <nav class="tabs" id="tabs"></nav>
 <section class="board" id="board"></section>
 <div class="meadow" id="meadow"></div>
+<p id="views" style="text-align:center;margin:16px 0 0" hidden>👣 瀏覽次數（今日 / 累計） <img id="counter" alt="瀏覽次數" style="vertical-align:middle"></p>
 <details><summary>老師專區：換成自己的單字</summary>
 <p>一行一組，格式為「英文,中文」，至少 4 組。修改只會存在這台裝置的瀏覽器。</p>
 <textarea id="words" aria-label="單字清單"></textarea>
@@ -257,4 +258,7 @@ function apply(t,note){const p=parse(t);if(p.length<4){$('#saveMsg').textContent
 $('#save').onclick=()=>apply($('#words').value,'已套用');
 $('#reset').onclick=()=>apply(SAMPLE,'已還原');
 start('picture');
+// view counter: needs the page to be hosted on a public web address; stays hidden if the service is unreachable
+if(/^https?:$/.test(location.protocol)){const c=$('#counter');c.onload=()=>$('#views').hidden=false;
+ c.src='https://hits.seeyoufarm.com/api/count/incr/badge.svg?title=views&count_bg=%234F9A52&url='+encodeURIComponent(location.origin+location.pathname)}
 </script>
